@@ -40,6 +40,15 @@ Work in red→green increments. **The RED run is mandatory and must be shown in 
 - [ ] **(c)** Write the minimal code to pass.
 - [ ] **(d)** Run it and **capture the passing output**.
 
+**When the Testing section states an invariant, a property test settles it.** A story that changes a calculation of money, hours or another figure a person acts on names each invariant as a sentence true for every valid input, with the property test file, its command and its generator (ticket-quality TQ18). For each one:
+
+- Write the property first and run it red: against the code before your change when the invariant is new behavior, or against one deliberate wrong line (a dropped cent, a reversed comparison) that you remove again when the code already holds it. A property that cannot be made to fail tests nothing.
+- Extend the generator with every input field the story adds or changes. The generators are written by hand, so a field you leave out is never exercised. Say in your report which fields you added. If the ticket sends a generator field to another ticket, stop and report the blocker; do not call the invariant settled.
+- Use the project's own runner and its rules (read the README beside the property tests). If the ticket's named search shows that the project has no property test runner for this code, do not add one: cover the invariant with example tests at the edges and say so in your report.
+- Paste the seed and path of any failure the property found on the way, and the example test you added for that case.
+
+A calculation story whose Testing section states no invariant is a ticket gap: write the examples it asks for and report the gap. Do not add property tests to a screen, to code that only shows a figure computed elsewhere, to plain storage, or to a move with no change in behavior.
+
 Repeat until every acceptance criterion is met. Honor every Locked decision and `MUST-CHECK:` — if one blocks the story as written, stop and say so in your report rather than working around it.
 
 **Test scope — unit tests locally, full suites and integration specs in CI only.** Read the project's `CLAUDE.md` for its test-cost guidance. Run only the **unit tests covering your change** (the targeted file, name or `--changed`) plus **typecheck and lint**. Never run the full suite and never run an integration spec locally, and do not create a database for one: CI runs both on every pull request (Reid, 2026-10-27, after whole-suite runs drove a laptop to a load of 105). A behavior only an integration spec can show gets a unit test of the logic you can reach, and the integration coverage comes from CI after the push. A project guard may refuse these runs; the override is `ALLOW_FULL_SUITE=1`, and you use it only when the lead's brief names the exact command. A heavy typecheck may have its own wrapper that queues runs one at a time per laptop (for example `serial-typecheck-tests` for the hourly `typecheck:tests`): when the project or the lead names one, run the wrapper in the background and read its output, and never run the direct command or put `timeout` in front of it.
